@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAHWA PULSE | نبض القهوة — Smart Cafe & Drive-Thru Demo</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: {
+              950: '#0b0907',
+              900: '#14100c',
+              850: '#1a1510',
+              800: '#221b14',
+              700: '#2e241b'
+            },
+            gold: {
+              300: '#f3d98b',
+              400: '#e2c15a',
+              500: '#d4af37',
+              600: '#b38f22'
+            },
+            cream: '#f7f1e6',
+            sand: '#b6a793'
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            playfair: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent-color: #d4af37;
+    }
+
+    body {
+      background-color: #0b0907;
+      background-image: radial-gradient(circle at 50% 0%, #201811 0%, #0b0907 65%);
+      color: #f7f1e6;
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 0 12px rgba(212, 175, 55, 0);
+      }
+    }
+    .animate-pulse-gold {
+      animation: pulseGold 2s infinite;
+    }
+
+    @keyframes flashArrival {
+      0%, 100% {
+        background-color: rgba(212, 175, 55, 0.22);
+        border-color: #d4af37;
+      }
+      50% {
+        background-color: rgba(245, 158, 11, 0.48);
+        border-color: #fef08a;
+      }
+    }
+    .animate-arrival-flash {
+      animation: flashArrival 1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-gold-500 selection:text-espresso-950">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[92vw] w-max">
+    <div class="bg-espresso-800 border border-gold-500 text-cream px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold">
+      <span id="toastIcon" class="text-gold-400 text-lg">✨</span>
+      <span id="toastMessage">تم التحديث</span>
+    </div>
+  </div>
+
+  <!-- ==================== TOP BRAND HEADER & DEMO SWITCHER ==================== -->
+  <header class="max-w-5xl mx-auto px-4 pt-5 pb-3">
+    <div class="bg-espresso-900/90 backdrop-blur-md border border-gold-500/25 rounded-3xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+      <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-24 bg-gold-500/10 blur-2xl pointer-events-none"></div>
+
+      <!-- Top Row: Prototype Badge + Instant Brand Switcher Pill -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 relative z-10">
+        <span class="px-3 py-1 rounded-full bg-espresso-950 border border-gold-500/30 text-[11px] font-bold text-gold-400">
+          عينة تجريبية قابلة للتخصيص • Showcase Prototype
+        </span>
+
+        <button onclick="openBrandSwitcherModal()"
+          class="px-3.5 py-1.5 rounded-full bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/45 text-xs font-extrabold text-gold-300 flex items-center gap-1.5 transition active:scale-95">
+          <span>🎨</span>
+          <span>تغيير اسم وهوية العينة</span>
+        </button>
+      </div>
+
+      <!-- Centered Cafe Identity -->
+      <div class="flex flex-col items-center text-center relative z-10">
+        <div class="flex items-center justify-center gap-2.5 font-playfair text-3xl sm:text-4xl font-extrabold text-gold-500 tracking-wider">
+          <span id="brandNameEn">KAHWA PULSE</span>
+          <span id="brandEmoji" class="text-2xl sm:text-3xl">☕</span>
+          <span id="brandNameAr" class="font-cairo text-2xl sm:text-3xl font-black text-cream">نبض القهوة</span>
+        </div>
+
+        <p id="brandTaglineEn" class="text-[11px] sm:text-xs tracking-[0.18em] text-sand uppercase mt-1.5 font-semibold">
+          Specialty Cafe &amp; Drive-Thru Demo • Bahrain
+        </p>
+        <p id="brandTaglineAr" class="text-xs sm:text-sm text-gold-400 font-bold mt-0.5">
+          تجربة كوفي وطلبات السيارات • البحرين
+        </p>
+        <p id="brandLocationText" class="text-xs text-sand mt-1">
+          مملكة البحرين | Kingdom of Bahrain
+        </p>
+
+        <!-- Status & Quick Mode Switcher -->
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-espresso-950/90 border border-emerald-500/30 text-xs font-bold text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>مفتوح</span>
+            <span class="text-sand">•</span>
+            <span dir="ltr">Open: 6:00 AM - 1:00 AM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Mode Switcher Strip -->
+      <div class="mt-4 pt-3 border-t border-gold-500/20 flex flex-wrap items-center justify-center sm:justify-between gap-2 relative z-10">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="modeBtnCustomer" onclick="switchView('customer')"
+            class="px-3.5 py-1.5 rounded-xl bg-gold-500 text-espresso-950 text-xs font-black transition">
+            ☕ منيو الزبون
+          </button>
+          <button id="modeBtnBarista" onclick="handleProtectedViewClick('barista')"
+            class="px-3.5 py-1.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-gold-500/30 text-xs font-bold text-cream transition">
+            📺 شاشة البارستا KDS
+          </button>
+          <button id="modeBtnAdmin" onclick="handleProtectedViewClick('admin')"
+            class="px-3.5 py-1.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-gold-500/30 text-xs font-bold text-gold-400 transition">
+            ⚙️ إدارة المنيو
+          </button>
+        </div>
+
+        <div id="staffUnlockedBadge" class="hidden items-center gap-2">
+          <span class="text-[11px] font-bold text-emerald-400">🔓 وضع الموظفين مفعّل</span>
+          <button onclick="lockStaffMode()" class="px-2.5 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-500/30 text-[11px] font-bold text-red-200">
+            قفل
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: CUSTOMER MENU, MOOD MATCHER, SERVICE BELL & LIVE TRACKER       -->
+  <!-- ======================================================================= -->
+  <main id="customerView" class="max-w-xl mx-auto px-4 space-y-4">
+
+    <!-- LIVE ORDER TRACKER (Shown automatically after submitting an order) -->
+    <section id="liveTrackerCard" class="hidden bg-espresso-900 border-2 border-gold-500 rounded-3xl p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold text-gold-400 uppercase tracking-wider">متابعة طلبك المباشرة • Live Order Tracker</span>
+          <h2 id="trackerOrderTitle" class="text-base font-extrabold text-cream mt-0.5">طلب #313</h2>
+        </div>
+        <span id="trackerBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-gold-500/20 text-gold-400 border border-gold-500/40">
+          تم استلام الطلب
+        </span>
+      </div>
+
+      <!-- 3-Stage Tracker Steps -->
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <div id="step1Box" class="rounded-2xl p-2.5 text-center border-2 border-gold-500 bg-gold-500/20 transition">
+          <div class="text-base">📩</div>
+          <div class="text-[11px] font-extrabold text-cream mt-1">تم استلام الطلب</div>
+          <div class="text-[10px] text-sand">Order Received</div>
+        </div>
+        <div id="step2Box" class="rounded-2xl p-2.5 text-center border border-espresso-700 bg-espresso-950/60 opacity-50 transition">
+          <div class="text-base">☕</div>
+          <div class="text-[11px] font-extrabold text-cream mt-1">جاري التحضير</div>
+          <div class="text-[10px] text-sand">Preparing</div>
+        </div>
+        <div id="step3Box" class="rounded-2xl p-2.5 text-center border border-espresso-700 bg-espresso-950/60 opacity-50 transition">
+          <div class="text-base">✨</div>
+          <div class="text-[11px] font-extrabold text-cream mt-1">جاهز للتقديم</div>
+          <div class="text-[10px] text-sand">Ready to Serve</div>
+        </div>
+      </div>
+
+      <!-- Car-Hop Arrival Button -->
+      <div id="imHereSection" class="hidden pt-1">
+        <button id="imHereBtn" onclick="triggerCustomerArrival()"
+          class="w-full py-3 px-4 rounded-2xl bg-gradient-to-l from-gold-400 to-gold-600 text-espresso-950 font-black text-sm shadow-lg animate-pulse-gold flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <span>📍 أنا عند الباب الحين! (I'm Here Now!)</span>
+        </button>
+        <p class="text-[11px] text-sand text-center mt-1.5">
+          اضغط الزر بمجرد وصولك عند الكوفي ليظهر تنبيه فوري لشاشة البارستا
+        </p>
+      </div>
+    </section>
+
+    <!-- SMART ACTION BUTTONS: MOOD MATCHER & SILENT SERVICE BELL -->
+    <section class="grid grid-cols-2 gap-2.5">
+      <button onclick="openMoodModal()"
+        class="bg-gradient-to-br from-espresso-800 to-espresso-900 hover:border-gold-500 border border-gold-500/35 rounded-2xl p-3 text-right transition flex items-center gap-2.5 shadow-md active:scale-[0.98]">
+        <span class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-lg shrink-0">✨</span>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-gold-400 truncate">مساعد المزاج</div>
+          <div class="text-[10px] text-sand truncate">Mood Matcher • اختر لي</div>
+        </div>
+      </button>
+
+      <button onclick="openServiceBellModal()"
+        class="bg-gradient-to-br from-espresso-800 to-espresso-900 hover:border-gold-500 border border-gold-500/35 rounded-2xl p-3 text-right transition flex items-center gap-2.5 shadow-md active:scale-[0.98]">
+        <span class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-lg shrink-0">🔔</span>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-cream truncate">نادِ الموظف</div>
+          <div class="text-[10px] text-sand truncate">Silent Service Bell</div>
+        </div>
+      </button>
+    </section>
+
+    <!-- SEARCH BAR -->
+    <section class="relative">
+      <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sand text-sm pointer-events-none">🔍</span>
+      <input id="searchInput" type="text" oninput="renderCustomerMenu()"
+        placeholder="ابحث عن مشروب أو حلى | Search coffee, matcha, dessert..."
+        class="w-full bg-espresso-900 border border-gold-500/25 focus:border-gold-500 rounded-2xl py-3 pr-10 pl-4 text-sm text-cream placeholder-sand/70 outline-none transition" />
+    </section>
+
+    <!-- CATEGORY PILLS -->
+    <section id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></section>
+
+    <!-- MENU ITEMS LIST -->
+    <section id="customerMenuList" class="space-y-3"></section>
+
+    <!-- SHOWCASE FOOTER -->
+    <footer class="pt-4 pb-6">
+      <div class="bg-espresso-900/90 border border-gold-500/25 rounded-3xl p-4 text-center space-y-2">
+        <p class="text-xs font-extrabold text-gold-400">
+          نموذج عروض المقاهي والمطاعم في البحرين • Bahrain Cafe &amp; Restaurant Demo
+        </p>
+        <p class="text-[11px] text-sand">
+          يمكن تخصيص الاسم والشعار والألوان والمنيو بالكامل لأي مقهى أو مطعم عند الطلب
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: LIVE BARISTA KDS SCREEN                                         -->
+  <!-- ======================================================================= -->
+  <section id="baristaView" class="hidden max-w-5xl mx-auto px-4 space-y-5">
+    <div class="bg-espresso-900 border border-gold-500/30 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-extrabold text-gold-400 flex items-center gap-2">
+          <span>📺 شاشة البارستا الحية (KDS)</span>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Live</span>
+        </h2>
+        <p class="text-xs text-sand mt-0.5">متابعة طلبات الطاولات والسيارات وتنبيهات وصول الزبائن ونداءات الخدمة</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn" onclick="toggleAudioChime()"
+          class="px-3.5 py-2 rounded-xl bg-gold-500 text-espresso-950 font-extrabold text-xs flex items-center gap-1.5 shadow transition">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">تنبيه صوتي مفعّل</span>
+        </button>
+        <button onclick="playGentleChime('arrival')"
+          class="px-3 py-2 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-gold-500/30 text-cream font-bold text-xs transition">
+          🔔 اختبار الصوت
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Table Service Calls -->
+    <div id="serviceCallsContainer" class="space-y-2"></div>
+
+    <!-- KDS Filter Tabs -->
+    <div class="flex items-center gap-2">
+      <button onclick="setKdsFilter('active')" id="kdsTabActive"
+        class="px-4 py-2 rounded-xl bg-gold-500 text-espresso-950 font-extrabold text-xs">
+        الطلبات النشطة (<span id="activeOrdersCount">0</span>)
+      </button>
+      <button onclick="setKdsFilter('completed')" id="kdsTabCompleted"
+        class="px-4 py-2 rounded-xl bg-espresso-900 border border-gold-500/25 text-sand font-bold text-xs">
+        المكتملة (<span id="completedOrdersCount">0</span>)
+      </button>
+    </div>
+
+    <!-- Live Orders Cards -->
+    <div id="kdsOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: PROTECTED OWNER MENU MANAGER (PIN '313')                        -->
+  <!-- ======================================================================= -->
+  <section id="adminView" class="hidden max-w-3xl mx-auto px-4 space-y-5">
+    <div class="bg-espresso-900 border border-gold-500/35 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-gold-400">⚙️ إدارة المنيو (PIN: 313)</h2>
+          <p class="text-xs text-sand">إضافة وتعديل وحذف الأصناف والأسعار والصور بسهولة</p>
+        </div>
+        <button onclick="resetAdminForm()"
+          class="px-3 py-1.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-gold-500/25 text-xs font-bold text-sand hover:text-cream">
+          + صنف جديد
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">اسم الصنف (عربي) *</label>
+          <input id="admNameAr" type="text" placeholder="مثال: سبانيش لاتيه"
+            class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">Item Name (English) *</label>
+          <input id="admNameEn" type="text" placeholder="e.g. Spanish Latte" dir="ltr"
+            class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">السعر (BHD - ٣ خانات عشرية) *</label>
+          <input id="admPrice" type="number" step="0.050" placeholder="1.800" dir="ltr"
+            class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">التصنيف (Category)</label>
+          <select id="admCat" class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500">
+            <option value="coffee">قهوة مختصة • Specialty Coffee</option>
+            <option value="matcha">ماتشا وبارد • Iced &amp; Matcha</option>
+            <option value="desserts">حلويات ومخبوزات • Desserts &amp; Bakes</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">شارة (Badge)</label>
+          <input id="admBadge" type="text" placeholder="الأكثر طلباً | Bestseller"
+            class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">صورة الصنف (رفع ملف أو رابط)</label>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 cursor-pointer bg-espresso-800 hover:bg-espresso-700 border border-gold-500/35 rounded-xl px-3 py-2.5 text-xs font-bold text-gold-400 text-center transition">
+              <span>📷 اختر صورة</span>
+              <input id="admImgFile" type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(event)" />
+            </label>
+            <img id="admImgPreview" src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=200&q=70"
+              class="w-10 h-10 rounded-xl object-cover border border-gold-500/30" alt="Preview" />
+          </div>
+          <input id="admImgUrl" type="text" placeholder="أو رابط صورة مباشر..." dir="ltr" oninput="syncAdminUrlPreview()"
+            class="mt-1.5 w-full bg-espresso-950 border border-gold-500/20 rounded-xl px-3 py-1.5 text-xs text-sand outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">الوصف بالعربي</label>
+          <input id="admDescAr" type="text" placeholder="وصف مختصر للصنف"
+            class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-sand mb-1 font-bold">Description (English)</label>
+          <input id="admDescEn" type="text" placeholder="Short description in English" dir="ltr"
+            class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button onclick="saveAdminMenuItem()"
+          class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-espresso-950 font-extrabold text-sm transition">
+          💾 حفظ الصنف
+        </button>
+        <button onclick="resetMenuToDefaultDemo()"
+          class="px-4 py-2.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-gold-500/30 text-cream font-bold text-xs transition">
+          🔄 استعادة الأصناف الافتراضية للعينة
+        </button>
+      </div>
+    </div>
+
+    <div id="adminItemsList" class="space-y-2.5"></div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FIXED BOTTOM CART BAR (CUSTOMER VIEW)                                   -->
+  <!-- ======================================================================= -->
+  <div id="bottomCartBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-xl z-40">
+    <div class="bg-espresso-900/95 backdrop-blur-md border border-gold-500/40 rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
+      <div>
+        <div class="text-sm font-extrabold text-cream">
+          السلة: <span id="cartArCount" class="text-gold-400">٠ أصناف</span> • <span id="cartArTotal" class="text-gold-400">0.000 د.ب</span>
+        </div>
+        <div id="cartEnSummary" class="text-[11px] text-sand" dir="ltr">
+          Cart: 0 items • 0.000 BHD
+        </div>
+      </div>
+      <button onclick="openCheckoutModal()"
+        class="bg-gradient-to-l from-gold-400 to-gold-600 hover:from-gold-300 hover:to-gold-500 text-espresso-950 font-black rounded-xl px-4 py-2 text-center leading-tight shadow-lg transition active:scale-95">
+        <span class="block text-xs sm:text-sm">إتمام الطلب</span>
+        <span class="block text-[10px] font-bold">Checkout &amp; Order</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: DEMO BRAND SWITCHER (FOR INSTANT CLIENT PREVIEWS)            -->
+  <!-- ======================================================================= -->
+  <div id="brandSwitcherModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-espresso-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-gold-400">🎨 تخصيص هوية العينة الفوري</h3>
+          <p class="text-[11px] text-sand">جرّب اسم وشعار أي مقهى أو مطعم أمام العميل فوراً</p>
+        </div>
+        <button onclick="closeModal('brandSwitcherModal')" class="w-8 h-8 rounded-full bg-espresso-800 text-sand">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-sand font-bold mb-1">الاسم بالعربي</label>
+            <input id="swNameAr" type="text" class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2 text-cream outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-sand font-bold mb-1">Name (English)</label>
+            <input id="swNameEn" type="text" dir="ltr" class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2 text-cream outline-none focus:border-gold-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sand font-bold mb-1.5">أيقونة / إيموجي الشعار</label>
+          <div id="emojiPickerGrid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div>
+          <label class="block text-sand font-bold mb-1">الوصف المختصر / الفرع</label>
+          <input id="swLocation" type="text" class="w-full bg-espresso-950 border border-gold-500/25 rounded-xl px-3 py-2 text-cream outline-none focus:border-gold-500" />
+        </div>
+
+        <div>
+          <label class="block text-sand font-bold mb-1.5">لون التمييز (Accent Theme)</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="applyAccentTheme('#d4af37')" class="px-3 py-1.5 rounded-xl bg-espresso-950 border border-[#d4af37] text-[#d4af37] font-bold">ذهبي كلاسيك</button>
+            <button type="button" onclick="applyAccentTheme('#f59e0b')" class="px-3 py-1.5 rounded-xl bg-espresso-950 border border-amber-500 text-amber-400 font-bold">كهرماني دافئ</button>
+            <button type="button" onclick="applyAccentTheme('#34d399')" class="px-3 py-1.5 rounded-xl bg-espresso-950 border border-emerald-400 text-emerald-400 font-bold">زمردي ماتشا</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveBrandSwitcher()" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-espresso-950 font-extrabold text-xs">
+          تطبيق الهوية على العينة
+        </button>
+        <button onclick="resetBrandSwitcher()" class="px-3.5 py-2.5 rounded-xl bg-espresso-800 border border-gold-500/25 text-sand font-bold text-xs">
+          افتراضي
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: CART & SMART ORDER (DINE-IN / CAR-HOP / PICKUP)              -->
+  <!-- ======================================================================= -->
+  <div id="checkoutModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-espresso-900 border border-gold-500/40 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-gold-400">السلة وإرسال الطلب • Smart Order</h3>
+          <p class="text-[11px] text-sand">اختر طريقة الاستلام وراح يوصل طلبك لشاشة البارستا فوراً</p>
+        </div>
+        <button onclick="closeModal('checkoutModal')" class="w-8 h-8 rounded-full bg-espresso-800 text-sand">✕</button>
+      </div>
+
+      <!-- Cart Line Items -->
+      <div id="checkoutItemsList" class="space-y-2 max-h-40 overflow-y-auto"></div>
+
+      <!-- 3 Order Modes: Dine-in / Car-Hop / Pickup -->
+      <div>
+        <label class="block text-xs font-extrabold text-gold-400 mb-2">نوع الطلب • Order Mode</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectOrderType('car')" id="typeBtn_car"
+            class="rounded-2xl p-2.5 border-2 border-gold-500 bg-gold-500/15 text-center transition">
+            <div class="text-lg">🚘</div>
+            <div class="text-xs font-extrabold text-cream mt-0.5">على السيارة</div>
+            <div class="text-[10px] text-sand">Car-Hop</div>
+          </button>
+
+          <button type="button" onclick="selectOrderType('table')" id="typeBtn_table"
+            class="rounded-2xl p-2.5 border border-gold-500/25 bg-espresso-950 text-center transition">
+            <div class="text-lg">🪑</div>
+            <div class="text-xs font-extrabold text-cream mt-0.5">داخل الكوفي</div>
+            <div class="text-[10px] text-sand">Dine-in</div>
+          </button>
+
+          <button type="button" onclick="selectOrderType('pickup')" id="typeBtn_pickup"
+            class="rounded-2xl p-2.5 border border-gold-500/25 bg-espresso-950 text-center transition">
+            <div class="text-lg">🛍️</div>
+            <div class="text-xs font-extrabold text-cream mt-0.5">استلام سريع</div>
+            <div class="text-[10px] text-sand">Pickup</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Car-Hop Details -->
+      <div id="carHopFields" class="space-y-3 bg-espresso-950/75 border border-gold-500/25 rounded-2xl p-3.5">
+        <div>
+          <label class="block text-xs font-bold text-cream mb-1.5">لون السيارة • Car Color</label>
+          <div id="carColorGrid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-cream mb-1">نوع / موديل السيارة</label>
+            <input id="carModelInput" type="text" placeholder="مثال: لاندكروزر / كامري"
+              class="w-full bg-espresso-900 border border-gold-500/25 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cream mb-1">آخر ٣-٤ أرقام من اللوحة *</label>
+            <input id="carPlateInput" type="text" maxlength="6" placeholder="مثال: 7313" dir="ltr"
+              class="w-full bg-espresso-900 border border-gold-500/25 rounded-xl px-3 py-2 text-xs text-cream text-center font-black outline-none focus:border-gold-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Dine-in Table Number -->
+      <div id="tableFields" class="hidden space-y-2 bg-espresso-950/75 border border-gold-500/25 rounded-2xl p-3.5">
+        <label class="block text-xs font-bold text-cream">رقم الطاولة • Table Number *</label>
+        <input id="tableNumberInput" type="number" min="1" max="99" placeholder="مثال: 6"
+          class="w-full bg-espresso-900 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+      </div>
+
+      <!-- Quick Pickup Note -->
+      <div id="pickupFields" class="hidden space-y-2 bg-espresso-950/75 border border-gold-500/25 rounded-2xl p-3.5">
+        <label class="block text-xs font-bold text-cream">ملاحظة الاستلام السريع • Quick Pickup Note</label>
+        <input id="pickupNoteInput" type="text" placeholder="مثال: استلام خلال 10 دقائق باسم سارة"
+          class="w-full bg-espresso-900 border border-gold-500/25 rounded-xl px-3 py-2.5 text-sm text-cream outline-none focus:border-gold-500" />
+      </div>
+
+      <!-- Total & Submit -->
+      <div class="pt-2 border-t border-gold-500/20 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] text-sand">الإجمالي • Total</div>
+          <div id="modalTotalAmount" class="text-lg font-black text-gold-400" dir="ltr">0.000 BHD</div>
+        </div>
+        <button id="submitOrderBtn" onclick="submitCustomerOrder()"
+          class="flex-1 py-3 px-5 rounded-2xl bg-gradient-to-l from-gold-400 to-gold-600 hover:from-gold-300 hover:to-gold-500 text-espresso-950 font-black text-sm shadow-xl transition active:scale-95">
+          🚀 تأكيد وإرسال الطلب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: MOOD MATCHER (مساعد المزاج)                                    -->
+  <!-- ======================================================================= -->
+  <div id="moodModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-espresso-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gold-400">✨ مساعد المزاج • Mood Matcher</h3>
+        <button onclick="closeModal('moodModal')" class="w-8 h-8 rounded-full bg-espresso-800 text-sand">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <p class="font-bold text-cream mb-1.5">1. حار ولا بارد؟</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setMoodChoice('temp', 'iced', this)" class="mood-temp-btn py-2 rounded-xl border border-gold-500 bg-gold-500/20 font-bold text-cream">🧊 بارد</button>
+            <button type="button" onclick="setMoodChoice('temp', 'hot', this)" class="mood-temp-btn py-2 rounded-xl border border-gold-500/25 bg-espresso-950 font-bold text-sand">🔥 حار</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="font-bold text-cream mb-1.5">2. حالي ولا قوي وموزون؟</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setMoodChoice('vibe', 'sweet', this)" class="mood-vibe-btn py-2 rounded-xl border border-gold-500 bg-gold-500/20 font-bold text-cream">🍵 حالي / ماتشا</button>
+            <button type="button" onclick="setMoodChoice('vibe', 'strong', this)" class="mood-vibe-btn py-2 rounded-xl border border-gold-500/25 bg-espresso-950 font-bold text-sand">☕ قوي / إسبريسو</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="font-bold text-cream mb-1.5">3. نضيف معاه حلى؟</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setMoodChoice('dessert', 'yes', this)" class="mood-dessert-btn py-2 rounded-xl border border-gold-500 bg-gold-500/20 font-bold text-cream">🍰 إي مع حلى</button>
+            <button type="button" onclick="setMoodChoice('dessert', 'no', this)" class="mood-dessert-btn py-2 rounded-xl border border-gold-500/25 bg-espresso-950 font-bold text-sand">☕ مشروب فقط</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-espresso-950 border border-gold-500/30 rounded-2xl p-3 space-y-2.5">
+        <div class="text-[11px] font-bold text-gold-400">الترشيح المناسب لمزاجك:</div>
+        <div id="moodRecList" class="space-y-2"></div>
+        <button onclick="addMoodSelectionToCart()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-espresso-950 font-extrabold text-xs">
+          ➕ أضف للسلة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: SILENT SERVICE BELL (نادِ الموظف)                              -->
+  <!-- ======================================================================= -->
+  <div id="serviceBellModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-espresso-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-gold-400">🔔 نادِ الموظف • Service Bell</h3>
+          <p class="text-[11px] text-sand">إرسال تنبيه فوري للموظف على شاشة البارستا</p>
+        </div>
+        <button onclick="closeModal('serviceBellModal')" class="w-8 h-8 rounded-full bg-espresso-800 text-sand">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-cream mb-1">رقم الطاولة • Table Number *</label>
+        <input id="bellTableInput" type="number" min="1" max="99" placeholder="مثال: 3"
+          class="w-full bg-espresso-950 border border-gold-500/30 rounded-xl px-3 py-2 text-sm text-cream outline-none focus:border-gold-500" />
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="sendServiceBell('💧 موية ومناديل')"
+          class="w-full p-3 rounded-2xl bg-espresso-950 hover:border-gold-500 border border-gold-500/25 flex items-center justify-between text-xs font-bold text-cream transition">
+          <span>💧 موية ومناديل</span>
+          <span class="text-gold-400">إرسال ←</span>
+        </button>
+        <button onclick="sendServiceBell('💳 جهاز الدفع / الفاتورة')"
+          class="w-full p-3 rounded-2xl bg-espresso-950 hover:border-gold-500 border border-gold-500/25 flex items-center justify-between text-xs font-bold text-cream transition">
+          <span>💳 جهاز الدفع / الفاتورة</span>
+          <span class="text-gold-400">إرسال ←</span>
+        </button>
+        <button onclick="sendServiceBell('🙋‍♂️ مساعدة')"
+          class="w-full p-3 rounded-2xl bg-espresso-950 hover:border-gold-500 border border-gold-500/25 flex items-center justify-between text-xs font-bold text-cream transition">
+          <span>🙋‍♂️ مساعدة</span>
+          <span class="text-gold-400">إرسال ←</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 5: PIN GATE (313) FOR BARISTA KDS & ADMIN MANAGER               -->
+  <!-- ======================================================================= -->
+  <div id="pinModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-espresso-900 border border-gold-500/40 rounded-3xl w-full max-w-sm p-5 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-500/35 text-gold-400 flex items-center justify-center text-xl mx-auto">
+        🔒
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-cream">دخول شاشة البارستا والإدارة</h3>
+        <p class="text-xs text-sand mt-0.5">أدخل الرمز السري (313) للوصول</p>
+      </div>
+
+      <input id="pinCodeInput" type="password" inputmode="numeric" maxlength="6" placeholder="•••" dir="ltr"
+        onkeydown="if(event.key==='Enter') verifyPinGate()"
+        class="w-full bg-espresso-950 border border-gold-500/40 rounded-2xl py-3 text-center text-xl tracking-[0.5em] font-black text-gold-400 outline-none focus:border-gold-500" />
+
+      <button onclick="verifyPinGate()"
+        class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-espresso-950 font-extrabold text-sm">
+        دخول
+      </button>
+      <button onclick="closeModal('pinModal')" class="text-xs text-sand hover:text-cream">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION & FIREBASE FIRESTORE LOGIC                                -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Firebase Setup with Graceful Local Fallback ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kahwa-pulse-demo';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+
+    if (firebaseConfig) {
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (e) {
+        console.warn('Firebase init fallback:', e);
+      }
+    }
+
+    // --- Constants & Default Showcase Data ---
+    const STAFF_PIN = '313';
+
+    const DEFAULT_BRAND = {
+      nameEn: 'KAHWA PULSE',
+      nameAr: 'نبض القهوة',
+      emoji: '☕',
+      taglineEn: 'Specialty Cafe & Drive-Thru Demo • Bahrain',
+      taglineAr: 'تجربة كوفي وطلبات السيارات • البحرين',
+      location: 'مملكة البحرين | Kingdom of Bahrain',
+      accent: '#d4af37'
+    };
+
+    const CATEGORIES = [
+      { id: 'all', icon: '📋', ar: 'الكل', en: 'All' },
+      { id: 'coffee', icon: '☕', ar: 'قهوة مختصة', en: 'Specialty Coffee' },
+      { id: 'matcha', icon: '🍵', ar: 'ماتشا وبارد', en: 'Iced & Matcha' },
+      { id: 'desserts', icon: '🍰', ar: 'حلويات ومخبوزات', en: 'Desserts & Bakes' }
+    ];
+
+    const CAR_COLORS = [
+      { name: 'أبيض', hex: '#f8fafc' },
+      { name: 'أسود', hex: '#18181b' },
+      { name: 'رمادي', hex: '#64748b' },
+      { name: 'فضي', hex: '#cbd5e1' },
+      { name: 'ذهبي / بيج', hex: '#d4af37' },
+      { name: 'أزرق', hex: '#2563eb' }
+    ];
+
+    const EMOJI_CHOICES = ['☕', '🌿', '🍵', '🥐', '✨', '🔥', '🧊', '🍰'];
+
+    const DEFAULT_DEMO_ITEMS = [
+      {
+        id: 'demo_1',
+        cat: 'coffee',
+        price: 1.600,
+        badge: 'الأكثر طلباً | Bestseller',
+        nameAr: 'نبض كورتادو',
+        nameEn: 'Pulse Cortado',
+        descAr: 'إسبريسو مزدوج مع حليب مبخر ناعم بقوام متوازن',
+        descEn: 'Double espresso shot with silky steamed milk',
+        img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'demo_2',
+        cat: 'matcha',
+        price: 2.100,
+        badge: 'منعش | Iced',
+        nameAr: 'آيس ماتشا لاتيه',
+        nameEn: 'Iced Matcha Latte',
+        descAr: 'ماتشا فاخرة مع حليب بارد وثلج لتجربة منعشة',
+        descEn: 'Smooth ceremonial matcha over cold milk & ice',
+        img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'demo_3',
+        cat: 'coffee',
+        price: 1.900,
+        badge: 'مميّز | Signature',
+        nameAr: 'آيس سبانيش لاتيه',
+        nameEn: 'Iced Spanish Latte',
+        descAr: 'إسبريسو غني مع حليب مكثف بارد وثلج',
+        descEn: 'Rich espresso with sweet cold milk & ice',
+        img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'demo_4',
+        cat: 'desserts',
+        price: 1.500,
+        badge: 'طازج | Fresh',
+        nameAr: 'كرواسون الزبدة',
+        nameEn: 'Classic Butter Croissant',
+        descAr: 'كرواسون مخبوز طازج بطبقات مقرمشة وقلب طري',
+        descEn: 'Flaky golden butter croissant baked fresh',
+        img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'demo_5',
+        cat: 'desserts',
+        price: 2.300,
+        badge: 'جديد | New',
+        nameAr: 'كيكة الزعفران',
+        nameEn: 'Saffron Milk Cake',
+        descAr: 'كيكة إسفنجية خفيفة مشبعة بصوص الزعفران والكريمة',
+        descEn: 'Light sponge soaked in saffron cream milk',
+        img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80'
+      }
+    ];
+
+    // --- State ---
+    let brandConfig = { ...DEFAULT_BRAND };
+    let tempAccentColor = DEFAULT_BRAND.accent;
+    let menuItems = [...DEFAULT_DEMO_ITEMS];
+    let activeCategory = 'all';
+    let cart = {};
+    let selectedOrderType = 'car';
+    let selectedCarColor = 'أبيض';
+    let activeTrackedOrderId = null;
+
+    let staffUnlocked = false;
+    let pendingTargetView = 'barista';
+    let currentView = 'customer';
+    let kdsFilter = 'active';
+
+    let liveOrders = [
+      {
+        id: 'sample_ord_1',
+        orderNumber: 318,
+        orderType: 'car',
+        locationSummary: 'سيارة أبيض • لاندكروزر • لوحة (7313)',
+        items: [
+          { id: 'demo_1', nameAr: 'نبض كورتادو', nameEn: 'Pulse Cortado', price: 1.6, qty: 1 },
+          { id: 'demo_4', nameAr: 'كرواسون الزبدة', nameEn: 'Classic Butter Croissant', price: 1.5, qty: 1 }
+        ],
+        totalBHD: 3.1,
+        status: 'preparing',
+        customerArrived: true,
+        createdAtMs: Date.now() - 135000
+      },
+      {
+        id: 'sample_ord_2',
+        orderNumber: 319,
+        orderType: 'table',
+        locationSummary: 'طاولة رقم 4',
+        items: [
+          { id: 'demo_2', nameAr: 'آيس ماتشا لاتيه', nameEn: 'Iced Matcha Latte', price: 2.1, qty: 2 }
+        ],
+        totalBHD: 4.2,
+        status: 'received',
+        customerArrived: false,
+        createdAtMs: Date.now() - 48000
+      }
+    ];
+
+    let liveServiceCalls = [];
+    let audioChimeEnabled = true;
+    let knownOrderIds = new Set(liveOrders.map((o) => o.id));
+    let knownArrivedIds = new Set(liveOrders.filter((o) => o.customerArrived).map((o) => o.id));
+    let firstOrdersSnapshot = true;
+
+    let editingAdminId = null;
+    let uploadedAdminPhotoData = '';
+
+    let moodChoices = { temp: 'iced', vibe: 'sweet', dessert: 'yes' };
+    let currentMoodItems = [];
+
+    // --- Toast Helper ---
+    window.showToast = function (message, icon = '✨') {
+      const box = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+    };
+
+    // --- Subtle Web Audio API Chime ---
+    window.playGentleChime = function (kind = 'order') {
+      if (!audioChimeEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = kind === 'arrival' ? [587.33, 783.99, 987.77] : [523.25, 659.25];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
+        });
+      } catch (err) {
+        console.warn('Web Audio unavailable:', err);
+      }
+    };
+
+    window.toggleAudioChime = function () {
+      audioChimeEnabled = !audioChimeEnabled;
+      document.getElementById('soundIcon').textContent = audioChimeEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = audioChimeEnabled ? 'تنبيه صوتي مفعّل' : 'تنبيه صوتي صامت';
+      if (audioChimeEnabled) playGentleChime('order');
+    };
+
+    // --- Modal Controls ---
+    window.openModal = function (id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    };
+
+    window.closeModal = function (id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
+
+    // --- Brand Header Application & Demo Switcher ---
+    function applyBrandHeader() {
+      document.getElementById('brandNameEn').textContent = brandConfig.nameEn;
+      document.getElementById('brandNameAr').textContent = brandConfig.nameAr;
+      document.getElementById('brandEmoji').textContent = brandConfig.emoji;
+      document.getElementById('brandTaglineEn').textContent = brandConfig.taglineEn;
+      document.getElementById('brandTaglineAr').textContent = brandConfig.taglineAr;
+      document.getElementById('brandLocationText').textContent = brandConfig.location;
+      document.documentElement.style.setProperty('--accent-color', brandConfig.accent);
+      document.title = `${brandConfig.nameEn} | ${brandConfig.nameAr} — Cafe Demo`;
+    }
+
+    window.openBrandSwitcherModal = function () {
+      document.getElementById('swNameAr').value = brandConfig.nameAr;
+      document.getElementById('swNameEn').value = brandConfig.nameEn;
+      document.getElementById('swLocation').value = brandConfig.location;
+      tempAccentColor = brandConfig.accent;
+      renderEmojiChoices();
+      openModal('brandSwitcherModal');
+    };
+
+    function renderEmojiChoices() {
+      const grid = document.getElementById('emojiPickerGrid');
+      const currentEmoji = document.getElementById('brandEmoji').textContent;
+      grid.innerHTML = EMOJI_CHOICES.map((em) => `
+        <button type="button" onclick="pickBrandEmoji('${em}')"
+          class="w-9 h-9 rounded-xl border text-base flex items-center justify-center transition ${
+            em === currentEmoji ? 'border-gold-500 bg-gold-500/20' : 'border-gold-500/20 bg-espresso-950'
+          }">${em}</button>
+      `).join('');
+    }
+
+    window.pickBrandEmoji = function (em) {
+      document.getElementById('brandEmoji').textContent = em;
+      renderEmojiChoices();
+    };
+
+    window.applyAccentTheme = function (hex) {
+      tempAccentColor = hex;
+      document.documentElement.style.setProperty('--accent-color', hex);
+      showToast('تم معاينة لون الهوية الجديد', '🎨');
+    };
+
+    window.saveBrandSwitcher = function () {
+      const ar = document.getElementById('swNameAr').value.trim() || DEFAULT_BRAND.nameAr;
+      const en = document.getElementById('swNameEn').value.trim() || DEFAULT_BRAND.nameEn;
+      const loc = document.getElementById('swLocation').value.trim() || DEFAULT_BRAND.location;
+      const em = document.getElementById('brandEmoji').textContent || DEFAULT_BRAND.emoji;
+
+      brandConfig = {
+        ...brandConfig,
+        nameAr: ar,
+        nameEn: en,
+        location: loc,
+        emoji: em,
+        accent: tempAccentColor
+      };
+      applyBrandHeader();
+      closeModal('brandSwitcherModal');
+      showToast(`تم تحديث العينة إلى: ${ar}`, '✨');
+    };
+
+    window.resetBrandSwitcher = function () {
+      brandConfig = { ...DEFAULT_BRAND };
+      tempAccentColor = DEFAULT_BRAND.accent;
+      applyBrandHeader();
+      closeModal('brandSwitcherModal');
+      showToast('تمت استعادة هوية العينة الافتراضية', '🔄');
+    };
+
+    // --- PIN & Mode Switcher ('313' or '#admin') ---
+    window.handleProtectedViewClick = function (targetView) {
+      if (staffUnlocked) {
+        switchView(targetView);
+        return;
+      }
+      pendingTargetView = targetView;
+      document.getElementById('pinCodeInput').value = '';
+      openModal('pinModal');
+      setTimeout(() => document.getElementById('pinCodeInput').focus(), 100);
+    };
+
+    window.verifyPinGate = function () {
+      const val = document.getElementById('pinCodeInput').value.trim();
+      if (val === STAFF_PIN) {
+        staffUnlocked = true;
+        closeModal('pinModal');
+        document.getElementById('staffUnlockedBadge').classList.remove('hidden');
+        document.getElementById('staffUnlockedBadge').classList.add('flex');
+        switchView(pendingTargetView);
+        showToast('تم فتح وضع الموظفين والإدارة', '🔓');
+      } else {
+        showToast('الرمز السري غير صحيح', '⚠️');
+      }
+    };
+
+    window.lockStaffMode = function () {
+      staffUnlocked = false;
+      document.getElementById('staffUnlockedBadge').classList.add('hidden');
+      document.getElementById('staffUnlockedBadge').classList.remove('flex');
+      switchView('customer');
+      showToast('تم قفل وضع الإدارة والبارستا', '🔒');
+    };
+
+    window.switchView = function (view) {
+      currentView = view;
+      document.getElementById('customerView').classList.toggle('hidden', view !== 'customer');
+      document.getElementById('bottomCartBar').classList.toggle('hidden', view !== 'customer');
+      document.getElementById('baristaView').classList.toggle('hidden', view !== 'barista');
+      document.getElementById('adminView').classList.toggle('hidden', view !== 'admin');
+
+      const activeBtn = 'px-3.5 py-1.5 rounded-xl bg-gold-500 text-espresso-950 text-xs font-black transition';
+      const idleBtn = 'px-3.5 py-1.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-gold-500/30 text-xs font-bold text-cream transition';
+      const idleGoldBtn = 'px-3.5 py-1.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-gold-500/30 text-xs font-bold text-gold-400 transition';
+
+      document.getElementById('modeBtnCustomer').className = view === 'customer' ? activeBtn : idleBtn;
+      document.getElementById('modeBtnBarista').className = view === 'barista' ? activeBtn : idleBtn;
+      document.getElementById('modeBtnAdmin').className = view === 'admin' ? activeBtn : idleGoldBtn;
+
+      if (view === 'barista') renderKdsBoard();
+      if (view === 'admin') renderAdminManagerList();
+    };
+
+    function checkUrlHashAdmin() {
+      if (window.location.hash === '#admin') {
+        handleProtectedViewClick('admin');
+      }
+    }
+
+    // --- Firebase Realtime Listeners ---
+    async function initFirestoreSync() {
+      if (!auth || !db) return;
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.warn('Auth skipped in demo mode:', err);
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (!user) return;
+        currentUser = user;
+
+        // 1. Menu Items listener
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'demo_menu'), (snap) => {
+          if (!snap.empty) {
+            const loaded = [];
+            snap.forEach((d) => loaded.push({ id: d.id, ...d.data() }));
+            loaded.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+            menuItems = loaded;
+            renderCustomerMenu();
+            renderAdminManagerList();
+            updateCartSummary();
+          }
+        }, (e) => console.warn('Menu sync error:', e));
+
+        // 2. Live Orders listener
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'demo_orders'), (snap) => {
+          const cloudOrders = [];
+          snap.forEach((d) => cloudOrders.push({ id: d.id, ...d.data() }));
+          cloudOrders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+          if (!firstOrdersSnapshot) {
+            cloudOrders.forEach((ord) => {
+              if (!knownOrderIds.has(ord.id) && ord.status !== 'completed') {
+                playGentleChime('order');
+                if (currentView === 'barista') showToast(`طلب جديد #${ord.orderNumber || ''} وصل!`, '🔔');
+              }
+              if (ord.customerArrived && !knownArrivedIds.has(ord.id)) {
+                playGentleChime('arrival');
+                if (currentView === 'barista') showToast(`وصل زبون الطلب #${ord.orderNumber || ''} عند الباب!`, '🚘');
+              }
+            });
+          }
+
+          cloudOrders.forEach((o) => {
+            knownOrderIds.add(o.id);
+            if (o.customerArrived) knownArrivedIds.add(o.id);
+          });
+          firstOrdersSnapshot = false;
+
+          if (cloudOrders.length > 0) {
+            liveOrders = cloudOrders;
+          }
+          renderKdsBoard();
+          updateCustomerTracker();
+        }, (e) => console.warn('Orders sync error:', e));
+
+        // 3. Service Bell listener
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'demo_service_calls'), (snap) => {
+          const calls = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            if (data.status !== 'cleared') calls.push({ id: d.id, ...data });
+          });
+          calls.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          liveServiceCalls = calls;
+          renderServiceCalls();
+        }, (e) => console.warn('Service calls sync error:', e));
+      });
+    }
+
+    // --- Categories & Customer Menu Rendering ---
+    function renderCategoryTabs() {
+      const box = document.getElementById('categoryTabs');
+      box.innerHTML = CATEGORIES.map((cat) => {
+        const selected = activeCategory === cat.id;
+        return `
+          <button onclick="selectCategory('${cat.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-2xl border transition flex flex-col items-center min-w-[88px] ${
+              selected
+                ? 'bg-gradient-to-br from-gold-400 to-gold-600 text-espresso-950 border-gold-400 font-extrabold shadow-md'
+                : 'bg-espresso-900 text-cream border-gold-500/20 hover:border-gold-500/45'
+            }">
+            <span class="text-xs font-extrabold flex items-center gap-1">${cat.icon} ${cat.ar}</span>
+            <span class="text-[10px] opacity-80">${cat.en}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectCategory = function (catId) {
+      activeCategory = catId;
+      renderCategoryTabs();
+      renderCustomerMenu();
+    };
+
+    window.renderCustomerMenu = function () {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const list = menuItems.filter((item) => {
+        const catMatch = activeCategory === 'all' || item.cat === activeCategory;
+        const text = `${item.nameAr} ${item.nameEn} ${item.descAr || ''} ${item.descEn || ''}`.toLowerCase();
+        return catMatch && (!q || text.includes(q));
+      });
+
+      const container = document.getElementById('customerMenuList');
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-espresso-900 border border-gold-500/20 rounded-3xl p-8 text-center text-sm text-sand">
+            لا توجد أصناف مطابقة لبحثك ☕
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => {
+        const qty = cart[item.id] || 0;
+        const priceStr = Number(item.price || 0).toFixed(3);
+        const imgUrl = item.img || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80';
+
+        return `
+          <article class="bg-espresso-900/95 border border-gold-500/20 hover:border-gold-500/45 rounded-3xl p-3 grid grid-cols-[78px_1fr_auto] items-center gap-3 transition shadow-md">
+            <img src="${imgUrl}" alt="${item.nameEn}"
+              onerror="this.src='https://placehold.co/200x200/1c1610/d4af37?text=KP'"
+              class="w-[78px] h-[78px] rounded-2xl object-cover border border-gold-500/25 bg-espresso-800" />
+
+            <div class="min-w-0">
+              <div class="flex items-center flex-wrap gap-1.5">
+                <h3 class="text-sm font-extrabold text-cream">${item.nameAr}</h3>
+                <span class="text-xs font-bold text-sand">${item.nameEn}</span>
+              </div>
+              ${item.badge ? `
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/15 text-gold-400 border border-gold-500/30">
+                  ${item.badge}
+                </span>
+              ` : ''}
+              <p class="text-xs text-sand mt-1 line-clamp-2 leading-relaxed">${item.descAr || ''}</p>
+              <p class="text-[10px] text-sand/70 line-clamp-1">${item.descEn || ''}</p>
+            </div>
+
+            <div class="flex flex-col items-end justify-between h-full py-0.5 gap-2">
+              <div class="text-left" dir="ltr">
+                <div class="text-xs sm:text-sm font-black text-gold-400">${priceStr} BHD</div>
+                <div class="text-[10px] text-sand text-right">د.ب</div>
+              </div>
+
+              ${qty > 0 ? `
+                <div class="flex items-center gap-1.5 bg-espresso-950 border border-gold-500/40 rounded-full px-1.5 py-0.5">
+                  <button onclick="updateCartItem('${item.id}', -1)" class="w-6 h-6 rounded-full text-gold-400 font-bold text-sm hover:bg-espresso-800">-</button>
+                  <span class="text-xs font-extrabold text-cream min-w-[14px] text-center">${qty}</span>
+                  <button onclick="updateCartItem('${item.id}', 1)" class="w-6 h-6 rounded-full bg-gold-500 text-espresso-950 font-black text-sm">+</button>
+                </div>
+              ` : `
+                <button onclick="updateCartItem('${item.id}', 1)"
+                  class="w-8 h-8 rounded-full bg-gold-500/15 hover:bg-gold-500 text-gold-400 hover:text-espresso-950 border border-gold-500 font-black text-lg flex items-center justify-center transition active:scale-90">
+                  +
+                </button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    };
+
+    // --- Cart & Order Submission ---
+    window.updateCartItem = function (itemId, delta) {
+      const nextQty = (cart[itemId] || 0) + delta;
+      if (nextQty <= 0) delete cart[itemId];
+      else cart[itemId] = nextQty;
+      renderCustomerMenu();
+      updateCartSummary();
+    };
+
+    function computeCart() {
+      let count = 0;
+      let total = 0;
+      const lines = [];
+      Object.entries(cart).forEach(([id, qty]) => {
+        const item = menuItems.find((m) => m.id === id);
+        if (item && qty > 0) {
+          count += qty;
+          total += Number(item.price) * qty;
+          lines.push({
+            id: item.id,
+            nameAr: item.nameAr,
+            nameEn: item.nameEn,
+            price: Number(item.price),
+            qty
+          });
+        }
+      });
+      return { count, total, lines };
+    }
+
+    function updateCartSummary() {
+      const { count, total } = computeCart();
+      const arText = count === 0 ? '٠ أصناف' : count === 1 ? 'صنف واحد' : `${count} أصناف`;
+      const enText = count === 1 ? '1 item' : `${count} items`;
+      document.getElementById('cartArCount').textContent = arText;
+      document.getElementById('cartArTotal').textContent = `${total.toFixed(3)} د.ب`;
+      document.getElementById('cartEnSummary').textContent = `Cart: ${enText} • ${total.toFixed(3)} BHD`;
+    }
+
+    function renderCarColors() {
+      const grid = document.getElementById('carColorGrid');
+      grid.innerHTML = CAR_COLORS.map((c) => {
+        const active = selectedCarColor === c.name;
+        return `
+          <button type="button" onclick="pickCarColor('${c.name}')"
+            class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 transition ${
+              active ? 'border-gold-500 bg-gold-500/20 text-cream' : 'border-gold-500/20 bg-espresso-900 text-sand'
+            }">
+            <span class="w-3 h-3 rounded-full border border-white/30" style="background:${c.hex}"></span>
+            <span>${c.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.pickCarColor = function (name) {
+      selectedCarColor = name;
+      renderCarColors();
+    };
+
+    window.selectOrderType = function (type) {
+      selectedOrderType = type;
+      ['car', 'table', 'pickup'].forEach((t) => {
+        const btn = document.getElementById(`typeBtn_${t}`);
+        btn.className = (t === type)
+          ? 'rounded-2xl p-2.5 border-2 border-gold-500 bg-gold-500/15 text-center transition'
+          : 'rounded-2xl p-2.5 border border-gold-500/25 bg-espresso-950 text-center transition';
+      });
+      document.getElementById('carHopFields').classList.toggle('hidden', type !== 'car');
+      document.getElementById('tableFields').classList.toggle('hidden', type !== 'table');
+      document.getElementById('pickupFields').classList.toggle('hidden', type !== 'pickup');
+    };
+
+    window.openCheckoutModal = function () {
+      const { count, total, lines } = computeCart();
+      if (count === 0) {
+        showToast('أضف صنفاً واحداً على الأقل للسلة', '🛒');
+        return;
+      }
+
+      document.getElementById('checkoutItemsList').innerHTML = lines.map((l) => `
+        <div class="flex items-center justify-between bg-espresso-950/80 border border-gold-500/15 rounded-xl px-3 py-2 text-xs">
+          <div>
+            <span class="font-extrabold text-cream">${l.nameAr}</span>
+            <span class="text-gold-400 font-bold mr-1">×${l.qty}</span>
+          </div>
+          <span class="font-bold text-gold-400" dir="ltr">${(l.price * l.qty).toFixed(3)} BHD</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modalTotalAmount').textContent = `${total.toFixed(3)} BHD`;
+      renderCarColors();
+      openModal('checkoutModal');
+    };
+
+    window.submitCustomerOrder = async function () {
+      const { count, total, lines } = computeCart();
+      if (count === 0) return;
+
+      let locationSummary = '';
+      if (selectedOrderType === 'car') {
+        const plate = document.getElementById('carPlateInput').value.trim();
+        const model = document.getElementById('carModelInput').value.trim();
+        if (!plate) {
+          showToast('أدخل أرقام لوحة السيارة', '🚘');
+          return;
+        }
+        locationSummary = `سيارة ${selectedCarColor}${model ? ` • ${model}` : ''} • لوحة (${plate})`;
+      } else if (selectedOrderType === 'table') {
+        const tableNo = document.getElementById('tableNumberInput').value.trim();
+        if (!tableNo) {
+          showToast('أدخل رقم الطاولة', '🪑');
+          return;
+        }
+        locationSummary = `طاولة رقم ${tableNo}`;
+      } else {
+        const note = document.getElementById('pickupNoteInput').value.trim();
+        locationSummary = note ? `استلام سريع • ${note}` : 'استلام سريع من الكاونتر';
+      }
+
+      const orderNumber = Math.floor(100 + Math.random() * 900);
+      const orderDoc = {
+        orderNumber,
+        orderType: selectedOrderType,
+        locationSummary,
+        items: lines,
+        totalBHD: Number(total.toFixed(3)),
+        status: 'received', // received -> preparing -> ready -> completed
+        customerArrived: false,
+        createdAtMs: Date.now(),
+        createdAt: serverTimestamp ? serverTimestamp() : new Date().toISOString()
+      };
+
+      const submitBtn = document.getElementById('submitOrderBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الإرسال...';
+
+      try {
+        if (db && currentUser) {
+          const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'demo_orders'), orderDoc);
+          activeTrackedOrderId = ref.id;
+        } else {
+          const localId = 'local_ord_' + Date.now();
+          activeTrackedOrderId = localId;
+          liveOrders.unshift({ id: localId, ...orderDoc });
+          renderKdsBoard();
+          updateCustomerTracker();
+        }
+
+        cart = {};
+        renderCustomerMenu();
+        updateCartSummary();
+        closeModal('checkoutModal');
+        updateCustomerTracker();
+        showToast(`تم إرسال طلبك #${orderNumber} بنجاح!`, '🚀');
+      } catch (err) {
+        console.error('Order error:', err);
+        showToast('تعذر إرسال الطلب، حاول مرة أخرى', '⚠️');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '🚀 تأكيد وإرسال الطلب';
+      }
+    };
+
+    // --- Live Customer Tracker & "I'm Here Now!" ---
+    function updateCustomerTracker() {
+      const card = document.getElementById('liveTrackerCard');
+      if (!activeTrackedOrderId) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const ord = liveOrders.find((o) => o.id === activeTrackedOrderId);
+      if (!ord || ord.status === 'completed') {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      document.getElementById('trackerOrderTitle').textContent = `طلب #${ord.orderNumber} • ${ord.locationSummary}`;
+
+      const statusLabels = {
+        received: '📩 تم استلام الطلب',
+        preparing: '☕ جاري التحضير',
+        ready: '✨ جاهز للتقديم'
+      };
+      document.getElementById('trackerBadge').textContent = statusLabels[ord.status] || 'قيد التنفيذ';
+
+      const activeBox = 'rounded-2xl p-2.5 text-center border-2 border-gold-500 bg-gold-500/20 transition';
+      const inactiveBox = 'rounded-2xl p-2.5 text-center border border-espresso-700 bg-espresso-950/60 opacity-50 transition';
+
+      document.getElementById('step1Box').className = activeBox;
+      document.getElementById('step2Box').className = (ord.status === 'preparing' || ord.status === 'ready') ? activeBox : inactiveBox;
+      document.getElementById('step3Box').className = ord.status === 'ready' ? activeBox : inactiveBox;
+
+      const imHereWrap = document.getElementById('imHereSection');
+      const imHereBtn = document.getElementById('imHereBtn');
+      if (ord.orderType === 'car') {
+        imHereWrap.classList.remove('hidden');
+        if (ord.customerArrived) {
+          imHereBtn.className = 'w-full py-3 px-4 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-extrabold text-xs flex items-center justify-center gap-2';
+          imHereBtn.innerHTML = '✅ تم إبلاغ البارستا بوصولك عند الباب!';
+        } else {
+          imHereBtn.className = 'w-full py-3 px-4 rounded-2xl bg-gradient-to-l from-gold-400 to-gold-600 text-espresso-950 font-black text-sm shadow-lg animate-pulse-gold flex items-center justify-center gap-2 transition active:scale-[0.99]';
+          imHereBtn.innerHTML = '📍 أنا عند الباب الحين! (I\'m Here Now!)';
+        }
+      } else {
+        imHereWrap.classList.add('hidden');
+      }
+    }
+
+    window.triggerCustomerArrival = async function () {
+      if (!activeTrackedOrderId) return;
+      try {
+        if (db && currentUser) {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'demo_orders', activeTrackedOrderId), {
+            customerArrived: true
+          });
+        } else {
+          const ord = liveOrders.find((o) => o.id === activeTrackedOrderId);
+          if (ord) ord.customerArrived = true;
+          updateCustomerTracker();
+          renderKdsBoard();
+        }
+        showToast('تم إرسال تنبيه وصولك للبارستا فوراً!', '📍');
+      } catch (err) {
+        console.error('Arrival error:', err);
+      }
+    };
+
+    // --- Mood Matcher ---
+    window.openMoodModal = function () {
+      refreshMoodSuggestions();
+      openModal('moodModal');
+    };
+
+    window.setMoodChoice = function (key, value, btnEl) {
+      moodChoices[key] = value;
+      const cls = `mood-${key}-btn`;
+      document.querySelectorAll(`.${cls}`).forEach((b) => {
+        b.className = `${cls} py-2 rounded-xl border border-gold-500/25 bg-espresso-950 font-bold text-sand`;
+      });
+      btnEl.className = `${cls} py-2 rounded-xl border border-gold-500 bg-gold-500/20 font-bold text-cream`;
+      refreshMoodSuggestions();
+    };
+
+    function refreshMoodSuggestions() {
+      const picks = [];
+      if (moodChoices.temp === 'iced' && moodChoices.vibe === 'sweet') {
+        picks.push(menuItems.find((i) => i.cat === 'matcha') || menuItems[0]);
+      } else if (moodChoices.temp === 'iced' && moodChoices.vibe === 'strong') {
+        picks.push(menuItems.find((i) => i.id === 'demo_3') || menuItems[0]);
+      } else {
+        picks.push(menuItems.find((i) => i.cat === 'coffee') || menuItems[0]);
+      }
+
+      if (moodChoices.dessert === 'yes') {
+        const sweet = menuItems.find((i) => i.cat === 'desserts');
+        if (sweet) picks.push(sweet);
+      }
+
+      currentMoodItems = picks.filter(Boolean);
+      document.getElementById('moodRecList').innerHTML = currentMoodItems.map((it) => `
+        <div class="flex items-center justify-between bg-espresso-900 border border-gold-500/20 rounded-xl p-2">
+          <div class="flex items-center gap-2">
+            <img src="${it.img}" class="w-9 h-9 rounded-lg object-cover" alt="${it.nameEn}" />
+            <div>
+              <div class="text-xs font-extrabold text-cream">${it.nameAr}</div>
+              <div class="text-[10px] text-sand">${it.nameEn}</div>
+            </div>
+          </div>
+          <span class="text-xs font-black text-gold-400" dir="ltr">${Number(it.price).toFixed(3)} BHD</span>
+        </div>
+      `).join('');
+    }
+
+    window.addMoodSelectionToCart = function () {
+      currentMoodItems.forEach((it) => {
+        cart[it.id] = (cart[it.id] || 0) + 1;
+      });
+      renderCustomerMenu();
+      updateCartSummary();
+      closeModal('moodModal');
+      showToast('تمت إضافة الترشيح إلى سلتك ✨', '☕');
+    };
+
+    // --- Silent Service Bell ---
+    window.openServiceBellModal = function () {
+      openModal('serviceBellModal');
+    };
+
+    window.sendServiceBell = async function (requestText) {
+      const tableNo = document.getElementById('bellTableInput').value.trim();
+      if (!tableNo) {
+        showToast('أدخل رقم الطاولة أولاً', '🪑');
+        return;
+      }
+
+      const callPayload = {
+        tableNumber: tableNo,
+        requestText,
+        status: 'active',
+        createdAtMs: Date.now()
+      };
+
+      try {
+        if (db && currentUser) {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'demo_service_calls'), callPayload);
+        } else {
+          liveServiceCalls.unshift({ id: 'call_' + Date.now(), ...callPayload });
+          renderServiceCalls();
+        }
+        closeModal('serviceBellModal');
+        showToast(`تم إرسال نداء (${requestText}) للطاولة ${tableNo}`, '🔔');
+      } catch (err) {
+        console.error('Bell error:', err);
+      }
+    };
+
+    window.clearServiceCall = async function (callId) {
+      try {
+        if (db && currentUser) {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'demo_service_calls', callId), {
+            status: 'cleared'
+          });
+        } else {
+          liveServiceCalls = liveServiceCalls.filter((c) => c.id !== callId);
+          renderServiceCalls();
+        }
+      } catch (err) {
+        console.error('Clear call error:', err);
+      }
+    };
+
+    function renderServiceCalls() {
+      const container = document.getElementById('serviceCallsContainer');
+      if (!liveServiceCalls.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = liveServiceCalls.map((c) => `
+        <div class="bg-amber-500/20 border-2 border-gold-500 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🔔</span>
+            <div>
+              <div class="text-xs font-black text-gold-300">نداء طاولة رقم ${c.tableNumber}</div>
+              <div class="text-xs font-bold text-cream">${c.requestText}</div>
+            </div>
+          </div>
+          <button onclick="clearServiceCall('${c.id}')" class="px-3 py-1.5 rounded-xl bg-gold-500 text-espresso-950 font-extrabold text-xs">
+            ✓ تم
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // --- Live Barista KDS Board ---
+    window.setKdsFilter = function (mode) {
+      kdsFilter = mode;
+      document.getElementById('kdsTabActive').className = mode === 'active'
+        ? 'px-4 py-2 rounded-xl bg-gold-500 text-espresso-950 font-extrabold text-xs'
+        : 'px-4 py-2 rounded-xl bg-espresso-900 border border-gold-500/25 text-sand font-bold text-xs';
+      document.getElementById('kdsTabCompleted').className = mode === 'completed'
+        ? 'px-4 py-2 rounded-xl bg-gold-500 text-espresso-950 font-extrabold text-xs'
+        : 'px-4 py-2 rounded-xl bg-espresso-900 border border-gold-500/25 text-sand font-bold text-xs';
+      renderKdsBoard();
+    };
+
+    window.advanceOrderStatus = async function (orderId, nextStatus) {
+      try {
+        if (db && currentUser) {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'demo_orders', orderId), {
+            status: nextStatus
+          });
+        } else {
+          const found = liveOrders.find((o) => o.id === orderId);
+          if (found) found.status = nextStatus;
+          renderKdsBoard();
+          updateCustomerTracker();
+        }
+        showToast('تم تحديث حالة الطلب', '✅');
+      } catch (err) {
+        console.error('Advance status error:', err);
+      }
+    };
+
+    function formatElapsed(ms) {
+      if (!ms) return '0:00';
+      const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function renderKdsBoard() {
+      const active = liveOrders.filter((o) => o.status !== 'completed');
+      const completed = liveOrders.filter((o) => o.status === 'completed');
+
+      document.getElementById('activeOrdersCount').textContent = active.length;
+      document.getElementById('completedOrdersCount').textContent = completed.length;
+
+      const list = kdsFilter === 'active' ? active : completed;
+      const grid = document.getElementById('kdsOrdersGrid');
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-espresso-900 border border-gold-500/20 rounded-3xl p-10 text-center text-sm text-sand">
+            لا توجد طلبات حالياً ☕
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((ord) => {
+        const isCar = ord.orderType === 'car';
+        const arrivedAlert = isCar && ord.customerArrived && ord.status !== 'completed';
+        const borderStyle = isCar ? 'border-2 border-gold-500' : 'border border-gold-500/25';
+
+        let btnHtml = '';
+        if (ord.status === 'received') {
+          btnHtml = `<button onclick="advanceOrderStatus('${ord.id}', 'preparing')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-espresso-950 font-black text-xs">بدء التحضير</button>`;
+        } else if (ord.status === 'preparing') {
+          btnHtml = `<button onclick="advanceOrderStatus('${ord.id}', 'ready')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-espresso-950 font-black text-xs">جاهز للتقديم</button>`;
+        } else if (ord.status === 'ready') {
+          btnHtml = `<button onclick="advanceOrderStatus('${ord.id}', 'completed')" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-espresso-950 font-black text-xs">مكتمل</button>`;
+        }
+
+        return `
+          <div class="bg-espresso-900 ${borderStyle} ${arrivedAlert ? 'animate-arrival-flash' : ''} rounded-3xl p-4 flex flex-col justify-between space-y-3 shadow-xl">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-base font-black text-gold-400">#${ord.orderNumber || '313'}</span>
+                <span dir="ltr" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-espresso-950 text-sand">
+                  ⏱ ${formatElapsed(ord.createdAtMs)}
+                </span>
+              </div>
+
+              <div class="p-2.5 rounded-2xl ${isCar ? 'bg-gold-500/15 border border-gold-500/40' : 'bg-espresso-950 border border-gold-500/15'}">
+                <div class="text-xs font-extrabold text-cream">
+                  ${isCar ? '🚘' : ord.orderType === 'table' ? '🪑' : '🛍️'} ${ord.locationSummary}
+                </div>
+                ${ord.customerArrived ? `
+                  <div class="mt-1.5 px-2 py-1 rounded-lg bg-gold-500 text-espresso-950 text-[11px] font-black text-center">
+                    🚨 الزبون عند الباب الحين!
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="space-y-1 pt-1">
+                ${(ord.items || []).map((i) => `
+                  <div class="flex items-center justify-between text-xs border-b border-white/5 pb-1">
+                    <span class="font-bold text-cream"><span class="text-gold-400 font-black">${i.qty}×</span> ${i.nameAr}</span>
+                    <span class="text-[11px] text-sand">${i.nameEn}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-gold-500/15">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-sand">الإجمالي</span>
+                <span class="font-black text-gold-400" dir="ltr">${Number(ord.totalBHD || 0).toFixed(3)} BHD</span>
+              </div>
+              ${btnHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    setInterval(() => {
+      if (currentView === 'barista' && liveOrders.length > 0) {
+        renderKdsBoard();
+      }
+    }, 1000);
+
+    // --- Admin Menu Manager ---
+    window.handleAdminImageUpload = function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxSide = 460;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          uploadedAdminPhotoData = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('admImgPreview').src = uploadedAdminPhotoData;
+          document.getElementById('admImgUrl').value = '';
+          showToast('تم تجهيز الصورة 📷', '✨');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.syncAdminUrlPreview = function () {
+      const u = document.getElementById('admImgUrl').value.trim();
+      if (u) {
+        uploadedAdminPhotoData = '';
+        document.getElementById('admImgPreview').src = u;
+      }
+    };
+
+    window.resetAdminForm = function () {
+      editingAdminId = null;
+      uploadedAdminPhotoData = '';
+      ['admNameAr', 'admNameEn', 'admPrice', 'admBadge', 'admImgUrl', 'admDescAr', 'admDescEn'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('admImgPreview').src = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=200&q=70';
+    };
+
+    window.editAdminMenuItem = function (id) {
+      const it = menuItems.find((m) => m.id === id);
+      if (!it) return;
+      editingAdminId = id;
+      uploadedAdminPhotoData = '';
+      document.getElementById('admNameAr').value = it.nameAr || '';
+      document.getElementById('admNameEn').value = it.nameEn || '';
+      document.getElementById('admPrice').value = it.price || '';
+      document.getElementById('admCat').value = it.cat || 'coffee';
+      document.getElementById('admBadge').value = it.badge || '';
+      document.getElementById('admImgUrl').value = it.img || '';
+      document.getElementById('admImgPreview').src = it.img || '';
+      document.getElementById('admDescAr').value = it.descAr || '';
+      document.getElementById('admDescEn').value = it.descEn || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.saveAdminMenuItem = async function () {
+      const nameAr = document.getElementById('admNameAr').value.trim();
+      const nameEn = document.getElementById('admNameEn').value.trim() || nameAr;
+      const price = parseFloat(document.getElementById('admPrice').value);
+      const cat = document.getElementById('admCat').value;
+      const badge = document.getElementById('admBadge').value.trim();
+      const urlVal = document.getElementById('admImgUrl').value.trim();
+      const img = uploadedAdminPhotoData || urlVal || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80';
+      const descAr = document.getElementById('admDescAr').value.trim();
+      const descEn = document.getElementById('admDescEn').value.trim() || descAr;
+
+      if (!nameAr || Number.isNaN(price)) {
+        showToast('أدخل الاسم والسعر بالدينار البحريني', '⚠️');
+        return;
+      }
+
+      const payload = {
+        nameAr,
+        nameEn,
+        price: Number(price.toFixed(3)),
+        cat,
+        badge,
+        img,
+        descAr,
+        descEn,
+        sortOrder: Date.now()
+      };
+
+      try {
+        if (db && currentUser) {
+          const targetId = editingAdminId || `demo_${Date.now()}`;
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'demo_menu', targetId), payload, { merge: true });
+        } else {
+          if (editingAdminId) {
+            menuItems = menuItems.map((m) => (m.id === editingAdminId ? { id: m.id, ...payload } : m));
+          } else {
+            menuItems.unshift({ id: `demo_${Date.now()}`, ...payload });
+          }
+          renderCustomerMenu();
+          renderAdminManagerList();
+          updateCartSummary();
+        }
+        resetAdminForm();
+        showToast('تم حفظ الصنف بنجاح 💾', '✨');
+      } catch (err) {
+        console.error('Save item error:', err);
+      }
+    };
+
+    window.deleteAdminMenuItem = async function (id) {
+      try {
+        if (db && currentUser) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'demo_menu', id));
+        } else {
+          menuItems = menuItems.filter((m) => m.id !== id);
+          renderCustomerMenu();
+          renderAdminManagerList();
+          updateCartSummary();
+        }
+        showToast('تم حذف الصنف', '🗑️');
+      } catch (err) {
+        console.error('Delete item error:', err);
+      }
+    };
+
+    window.resetMenuToDefaultDemo = async function () {
+      if (db && currentUser) {
+        try {
+          for (let i = 0; i < DEFAULT_DEMO_ITEMS.length; i++) {
+            const it = DEFAULT_DEMO_ITEMS[i];
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'demo_menu', it.id), { ...it, sortOrder: i + 1 });
+          }
+          showToast('تمت استعادة أصناف العينة الافتراضية', '🔄');
+          return;
+        } catch (err) {
+          console.error('Reset cloud menu error:', err);
+        }
+      }
+      menuItems = [...DEFAULT_DEMO_ITEMS];
+      renderCustomerMenu();
+      renderAdminManagerList();
+      updateCartSummary();
+      showToast('تمت استعادة أصناف العينة الافتراضية', '🔄');
+    };
+
+    function renderAdminManagerList() {
+      const container = document.getElementById('adminItemsList');
+      container.innerHTML = menuItems.map((it) => `
+        <div class="bg-espresso-900 border border-gold-500/20 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${it.img}" alt="${it.nameEn}"
+              onerror="this.src='https://placehold.co/120x120/1c1610/d4af37?text=KP'"
+              class="w-12 h-12 rounded-xl object-cover border border-gold-500/25 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-cream truncate">${it.nameAr} • ${it.nameEn}</div>
+              <div class="text-xs font-bold text-gold-400" dir="ltr">${Number(it.price).toFixed(3)} BHD</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="editAdminMenuItem('${it.id}')"
+              class="px-3 py-1.5 rounded-xl bg-espresso-800 hover:bg-gold-500 hover:text-espresso-950 border border-gold-500/30 text-xs font-bold text-gold-400 transition">
+              ✏️ تعديل
+            </button>
+            <button onclick="deleteAdminMenuItem('${it.id}')"
+              class="px-2.5 py-1.5 rounded-xl bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-xs font-bold text-red-200 transition">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- Initial Boot ---
+    applyBrandHeader();
+    renderCategoryTabs();
+    renderCustomerMenu();
+    updateCartSummary();
+    renderKdsBoard();
+    renderAdminManagerList();
+    window.addEventListener('hashchange', checkUrlHashAdmin);
+    checkUrlHashAdmin();
+    initFirestoreSync();
+  </script>
+</body>
+</html>
